@@ -116,3 +116,28 @@ export function AboutLest({ onBack }) {
     </section>
   )
 }
+
+const SUPPORT_EMAIL = 'guido.olimpo007@gmail.com'
+
+export function Support({ onBack }) {
+  return (
+    <section className="section">
+      <BackButton onBack={onBack} />
+      <h2 className="section-title">Assistenza</h2>
+
+      <p style={{ lineHeight: 1.5 }}>
+        Hai un problema con l'app o con una richiesta? Scrivici una email e ti rispondiamo.
+      </p>
+
+      <a
+        className="btn-primary"
+        href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Assistenza LEST')}`}
+        style={{ display: 'block', textAlign: 'center', textDecoration: 'none', marginTop: '16px' }}
+      >
+        Scrivi all'assistenza
+      </a>
+
+      <p style={{ marginTop: '12px', fontSize: '14px', opacity: 0.7 }}>{SUPPORT_EMAIL}</p>
+    </section>
+  )
+}

@@ -4,7 +4,7 @@ import RequestForm from './RequestForm.jsx'
 import ProDashboard from './ProDashboard.jsx'
 import Chat from './Chat.jsx'
 import { supabase } from './supabaseClient.js'
-import { ClientData, AboutLest } from './ProfileScreens.jsx'
+import { ClientData, AboutLest, Support } from './ProfileScreens.jsx'
 import './App.css'
 
 const fallbackCategories = [
@@ -165,7 +165,7 @@ function App() {
   })
   const [pendingGoogleSetup, setPendingGoogleSetup] = useState(null)
   const [activeTab, setActiveTab] = useState('home')
-  const [profileView, setProfileView] = useState(null) // null | 'dati' | 'info'
+  const [profileView, setProfileView] = useState(null) // null | 'dati' | 'info' | 'assistenza'
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [myRequests, setMyRequests] = useState([])
   const [loadingRequests, setLoadingRequests] = useState(false)
@@ -814,6 +814,10 @@ function App() {
         />
       )}
 
+      {activeTab === 'profilo' && profileView === 'assistenza' && (
+        <Support onBack={() => setProfileView(null)} />
+      )}
+
       {activeTab === 'profilo' && profileView === 'info' && (
         <AboutLest onBack={() => setProfileView(null)} />
       )}
@@ -834,7 +838,7 @@ function App() {
             <button className="profile-menu-item" onClick={() => setProfileView('dati')}>
               I miei dati
             </button>
-            <button className="profile-menu-item">
+            <button className="profile-menu-item" onClick={() => setProfileView('assistenza')}>
               Assistenza
             </button>
             <button className="profile-menu-item" onClick={() => setProfileView('info')}>
