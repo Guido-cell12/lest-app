@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { supabase } from './supabaseClient.js'
+import { CATEGORIES, normalizeCategory, fetchKnownCategories } from './categories.js'
 import './Login.css'
 
 function Login({ onLoginClient, onLoginPro }) {
@@ -15,6 +16,11 @@ function Login({ onLoginClient, onLoginPro }) {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [category, setCategory] = useState('')
+  const [knownCategories, setKnownCategories] = useState(CATEGORIES)
+
+  useEffect(() => {
+    fetchKnownCategories(supabase).then(setKnownCategories)
+  }, [])
   const [radiusKm, setRadiusKm] = useState('20')
   const [errorMsg, setErrorMsg] = useState('')
   const [loading, setLoading] = useState(false)
@@ -159,6 +165,9 @@ function Login({ onLoginClient, onLoginPro }) {
       }
 
       const userId = data.user?.id
+      const finalCategory = mode === 'pro'
+        ? normalizeCategory(category, await fetchKnownCategories(supabase))
+        : null
       const parsedRadius = mode === 'pro' ? (parseInt(radiusKm, 10) || 20) : null
 
       await supabase.from('users').insert({
@@ -166,7 +175,7 @@ function Login({ onLoginClient, onLoginPro }) {
         type: mode,
         name,
         email,
-        category: mode === 'pro' ? category : null,
+        category: finalCategory,
         latitude: location.latitude,
         longitude: location.longitude,
         service_radius_km: parsedRadius,
@@ -179,7 +188,7 @@ function Login({ onLoginClient, onLoginPro }) {
         onLoginPro({
           name,
           email,
-          category,
+          category: finalCategory,
           id: userId,
           latitude: location.latitude,
           longitude: location.longitude,
@@ -499,11 +508,17 @@ function Login({ onLoginClient, onLoginPro }) {
               <input
                 className="form-input"
                 type="text"
-                placeholder="Es. Idraulico, Elettricista, Tecnico climatizzatori..."
+                list="lest-categories"
+                placeholder="Scrivi il tuo mestiere e scegli dai suggerimenti, oppure scrivilo tu"
                 value={category}
-                onChange={(e) => setCategory(capitalizeWords(e.target.value))}
+                onChange={(e) => setCategory(e.target.value)}
                 required
               />
+              <datalist id="lest-categories">
+                {knownCategories.map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
             </label>
 
             <label className="form-label">

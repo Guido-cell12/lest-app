@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from './supabaseClient.js'
 import Chat from './Chat.jsx'
 import { calculateDistanceKm } from './utils/distance.js'
+import { CATEGORIES, normalizeCategory, fetchKnownCategories } from './categories.js'
 import './ProDashboard.css'
 
 function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, onBack }) {
@@ -25,6 +26,11 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
   const [nameInput, setNameInput] = useState(proName || '')
   const [displayCategory, setDisplayCategory] = useState(proCategory || '')
   const [categoryInput, setCategoryInput] = useState(proCategory || '')
+  const [knownCategories, setKnownCategories] = useState(CATEGORIES)
+
+  useEffect(() => {
+    fetchKnownCategories(supabase).then(setKnownCategories)
+  }, [])
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileMsg, setProfileMsg] = useState('')
 
@@ -117,9 +123,11 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
     setSavingProfile(true)
     setProfileMsg('')
 
+    const finalCategory = normalizeCategory(categoryInput, await fetchKnownCategories(supabase))
+
     const { error } = await supabase
       .from('users')
-      .update({ name: nameInput.trim(), category: categoryInput.trim() })
+      .update({ name: nameInput.trim(), category: finalCategory })
       .eq('id', proId)
 
     if (error) {
@@ -130,7 +138,8 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
     }
 
     setDisplayName(nameInput.trim())
-    setDisplayCategory(categoryInput.trim())
+    setDisplayCategory(finalCategory)
+    setCategoryInput(finalCategory)
     setProfileMsg('Salvato!')
     setSavingProfile(false)
   }
@@ -637,9 +646,16 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
             <input
               className="form-input"
               type="text"
+              list="lest-categories-profile"
+              placeholder="Scrivi il tuo mestiere o scegli dai suggerimenti"
               value={categoryInput}
               onChange={(e) => setCategoryInput(e.target.value)}
             />
+            <datalist id="lest-categories-profile">
+              {knownCategories.map((cat) => (
+                <option key={cat} value={cat} />
+              ))}
+            </datalist>
           </label>
 
           {profileMsg && (
