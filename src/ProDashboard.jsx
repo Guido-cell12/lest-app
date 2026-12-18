@@ -4,6 +4,7 @@ import Chat from './Chat.jsx'
 import { calculateDistanceKm } from './utils/distance.js'
 import { CATEGORIES, normalizeCategory, fetchKnownCategories } from './categories.js'
 import CategoryInput from './CategoryInput.jsx'
+import { getPushState, enablePush, disablePush } from './push.js'
 import './ProDashboard.css'
 
 function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, onBack }) {
@@ -32,6 +33,45 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
   useEffect(() => {
     fetchKnownCategories(supabase).then(setKnownCategories)
   }, [])
+  const [pushState, setPushState] = useState('inactive')
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushMsg, setPushMsg] = useState('')
+
+  useEffect(() => {
+    getPushState().then(setPushState)
+  }, [])
+
+  async function handleEnablePush() {
+    setPushBusy(true)
+    setPushMsg('')
+    try {
+      await enablePush(proId)
+      setPushState('active')
+      setPushMsg('Notifiche attivate!')
+    } catch (err) {
+      console.error('Errore attivazione notifiche:', err)
+      if (err && err.message === 'denied') {
+        setPushState('denied')
+      } else {
+        setPushMsg('Non sono riuscito ad attivare le notifiche. Riprova.')
+      }
+    }
+    setPushBusy(false)
+  }
+
+  async function handleDisablePush() {
+    setPushBusy(true)
+    setPushMsg('')
+    try {
+      await disablePush()
+      setPushState('inactive')
+    } catch (err) {
+      console.error('Errore disattivazione notifiche:', err)
+      setPushMsg('Non sono riuscito a disattivare le notifiche. Riprova.')
+    }
+    setPushBusy(false)
+  }
+
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileMsg, setProfileMsg] = useState('')
 
@@ -678,6 +718,40 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
               </button>
             </div>
           </label>
+
+          <h2 className="section-title" style={{ marginTop: '24px' }}>Notifiche</h2>
+
+          {pushState === 'unsupported' && (
+            <p className="empty-text">Questo browser non supporta le notifiche.</p>
+          )}
+          {pushState === 'ios-install' && (
+            <p className="empty-text">
+              Su iPhone, per ricevere le notifiche, aggiungi LEST alla schermata Home (tasto Condividi, poi
+              &quot;Aggiungi alla schermata Home&quot;) e riapri l'app da lì.
+            </p>
+          )}
+          {pushState === 'denied' && (
+            <p className="empty-text">
+              Le notifiche sono bloccate per questo sito. Riattivale dalle impostazioni del browser, poi torna qui.
+            </p>
+          )}
+          {pushState === 'inactive' && (
+            <>
+              <p className="empty-text">Ricevi un avviso quando arriva una richiesta nella tua zona, anche con l'app chiusa.</p>
+              <button className="btn-primary" onClick={handleEnablePush} disabled={pushBusy}>
+                {pushBusy ? 'Attivo...' : 'Attiva notifiche'}
+              </button>
+            </>
+          )}
+          {pushState === 'active' && (
+            <>
+              <p style={{ color: '#065f46' }}>Notifiche attive su questo dispositivo.</p>
+              <button className="btn-primary" onClick={handleDisablePush} disabled={pushBusy}>
+                {pushBusy ? 'Disattivo...' : 'Disattiva notifiche'}
+              </button>
+            </>
+          )}
+          {pushMsg && <p className={pushMsg === 'Notifiche attivate!' ? '' : 'error-text'}>{pushMsg}</p>}
 
           <h2 className="section-title" style={{ marginTop: '24px' }}>Email e password</h2>
 
