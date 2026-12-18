@@ -831,9 +831,6 @@ function App() {
           </div>
 
           <div className="profile-menu">
-            <button className="profile-menu-item" onClick={() => setActiveTab('storico')}>
-              Le mie richieste
-            </button>
             <button className="profile-menu-item" onClick={() => setProfileView('dati')}>
               I miei dati
             </button>
