@@ -4,6 +4,7 @@ import RequestForm from './RequestForm.jsx'
 import ProDashboard from './ProDashboard.jsx'
 import Chat from './Chat.jsx'
 import { supabase } from './supabaseClient.js'
+import { ClientData, AboutLest } from './ProfileScreens.jsx'
 import './App.css'
 
 const fallbackCategories = [
@@ -164,6 +165,7 @@ function App() {
   })
   const [pendingGoogleSetup, setPendingGoogleSetup] = useState(null)
   const [activeTab, setActiveTab] = useState('home')
+  const [profileView, setProfileView] = useState(null) // null | 'dati' | 'info'
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [myRequests, setMyRequests] = useState([])
   const [loadingRequests, setLoadingRequests] = useState(false)
@@ -309,6 +311,7 @@ function App() {
     setPendingGoogleSetup(null)
     setSelectedCategory(null)
     setActiveTab('home')
+    setProfileView(null)
     setMyRequests([])
     setOpenChatRequest(null)
   }
@@ -588,6 +591,7 @@ function App() {
               setShowAllCategoriesScreen(false)
               setCategorySearchText('')
               setActiveTab('profilo')
+              setProfileView(null)
             }}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -792,7 +796,29 @@ function App() {
         </section>
       )}
 
-      {activeTab === 'profilo' && (
+      {activeTab === 'profilo' && profileView === 'dati' && (
+        <ClientData
+          user={user}
+          onBack={() => setProfileView(null)}
+          onSaved={(newName) => {
+            setUser({ ...user, name: newName })
+            try {
+              const saved = localStorage.getItem('lest_guest_user')
+              if (saved) {
+                localStorage.setItem('lest_guest_user', JSON.stringify({ ...JSON.parse(saved), name: newName }))
+              }
+            } catch {
+              // se non riesce a leggere il salvataggio locale, il nome resta aggiornato nel database
+            }
+          }}
+        />
+      )}
+
+      {activeTab === 'profilo' && profileView === 'info' && (
+        <AboutLest onBack={() => setProfileView(null)} />
+      )}
+
+      {activeTab === 'profilo' && !profileView && (
         <section className="section profile-section">
           <div className="profile-banner">
             <div className="profile-avatar">
@@ -808,13 +834,13 @@ function App() {
             <button className="profile-menu-item" onClick={() => setActiveTab('storico')}>
               Le mie richieste
             </button>
-            <button className="profile-menu-item">
+            <button className="profile-menu-item" onClick={() => setProfileView('dati')}>
               I miei dati
             </button>
             <button className="profile-menu-item">
               Assistenza
             </button>
-            <button className="profile-menu-item">
+            <button className="profile-menu-item" onClick={() => setProfileView('info')}>
               Info su LEST
             </button>
           </div>
@@ -858,7 +884,10 @@ function App() {
         </button>
         <button
           className={activeTab === 'profilo' ? 'nav-item active' : 'nav-item'}
-          onClick={() => setActiveTab('profilo')}
+          onClick={() => {
+            setActiveTab('profilo')
+            setProfileView(null)
+          }}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
