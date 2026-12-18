@@ -48,7 +48,7 @@ export const CATEGORIES = [
   'Arboricoltore',
 ]
 
-function categoryKey(value) {
+export function categoryKey(value) {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

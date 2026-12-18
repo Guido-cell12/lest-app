@@ -3,6 +3,7 @@ import { supabase } from './supabaseClient.js'
 import Chat from './Chat.jsx'
 import { calculateDistanceKm } from './utils/distance.js'
 import { CATEGORIES, normalizeCategory, fetchKnownCategories } from './categories.js'
+import CategoryInput from './CategoryInput.jsx'
 import './ProDashboard.css'
 
 function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, onBack }) {
@@ -643,19 +644,12 @@ function ProDashboard({ proId, proName, proCategory, proLatitude, proLongitude, 
 
           <label className="form-label" style={{ display: 'block', marginBottom: '12px' }}>
             Categoria / lavoro
-            <input
-              className="form-input"
-              type="text"
-              list="lest-categories-profile"
-              placeholder="Scrivi il tuo mestiere o scegli dai suggerimenti"
+            <CategoryInput
               value={categoryInput}
-              onChange={(e) => setCategoryInput(e.target.value)}
+              onChange={setCategoryInput}
+              options={knownCategories}
+              placeholder="Scrivi il tuo mestiere o scegli dai suggerimenti"
             />
-            <datalist id="lest-categories-profile">
-              {knownCategories.map((cat) => (
-                <option key={cat} value={cat} />
-              ))}
-            </datalist>
           </label>
 
           {profileMsg && (

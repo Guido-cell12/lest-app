@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from './supabaseClient.js'
 import { CATEGORIES, normalizeCategory, fetchKnownCategories } from './categories.js'
+import CategoryInput from './CategoryInput.jsx'
 import './Login.css'
 
 function Login({ onLoginClient, onLoginPro }) {
@@ -505,20 +506,13 @@ function Login({ onLoginClient, onLoginPro }) {
           <>
             <label className="form-label">
               Che lavoro fai?
-              <input
-                className="form-input"
-                type="text"
-                list="lest-categories"
-                placeholder="Scrivi il tuo mestiere e scegli dai suggerimenti, oppure scrivilo tu"
+              <CategoryInput
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={setCategory}
+                options={knownCategories}
+                placeholder="Scrivi il tuo mestiere e scegli dai suggerimenti, oppure scrivilo tu"
                 required
               />
-              <datalist id="lest-categories">
-                {knownCategories.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
             </label>
 
             <label className="form-label">
