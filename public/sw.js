@@ -12,6 +12,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'LEST'
   const options = {
     body: data.body || '',
+    tag: data.tag || undefined,
+    renotify: !!data.tag,
     data: { url: data.url || '/' },
   }
   event.waitUntil(self.registration.showNotification(title, options))
@@ -22,8 +24,10 @@ self.addEventListener('notificationclick', (event) => {
   const url = (event.notification.data && event.notification.data.url) || '/'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ('focus' in client) return client.focus()
+      const open = clients.find((c) => 'focus' in c)
+      if (open) {
+        open.postMessage({ url })
+        return open.focus()
       }
       return self.clients.openWindow(url)
     })

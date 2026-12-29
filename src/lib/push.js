@@ -37,7 +37,7 @@ export async function getPushState() {
   }
 }
 
-export async function enablePush(userId) {
+export async function enablePush() {
   if (!pushSupported()) throw new Error('unsupported')
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') throw new Error('denied')
@@ -54,15 +54,7 @@ export async function enablePush(userId) {
   }
 
   const json = sub.toJSON()
-  const { error } = await supabase.from('push_subscriptions').upsert(
-    {
-      user_id: userId,
-      endpoint: json.endpoint,
-      p256dh: json.keys.p256dh,
-      auth: json.keys.auth,
-    },
-    { onConflict: 'endpoint' }
-  )
+  const { error } = await supabase.rpc('save_push', { p_endpoint: json.endpoint, p_p256dh: json.keys.p256dh, p_auth: json.keys.auth })
   if (error) throw error
 }
 
